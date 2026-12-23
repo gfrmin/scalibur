@@ -24,9 +24,10 @@ rsync -avz --delete \
     --exclude '.pytest_cache/' \
     ./ "${PI_USER}@${PI_HOST}:${PI_DIR}/"
 
-# Install/update on Pi
-ssh "${PI_USER}@${PI_HOST}" << 'EOF'
-cd ~/scalibur
+# Install/update on Pi, in the directory just copied to
+{
+printf 'cd %q || exit 1\n' "$PI_DIR"
+cat << 'EOF'
 
 # Install uv if not present
 if ! command -v uv &> /dev/null; then
@@ -38,7 +39,8 @@ fi
 uv sync --no-dev
 
 # Install systemd units if not already installed
-# Note: You must edit the service files first to replace YOUR_USER with your username
+# Note: You must edit the service files first to replace YOUR_USER with your username,
+# and /home/YOUR_USER/scalibur with PI_DIR if you set it
 if [ ! -f /etc/systemd/system/scalibur-scanner.service ]; then
     echo "Installing systemd services..."
     echo "Make sure you've replaced YOUR_USER in the service files!"
@@ -54,3 +56,4 @@ sudo systemctl restart scalibur-scanner scalibur-dashboard
 echo "Deployed. Services status:"
 sudo systemctl status scalibur-scanner scalibur-dashboard --no-pager || true
 EOF
+} | ssh "${PI_USER}@${PI_HOST}"
