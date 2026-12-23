@@ -1,22 +1,16 @@
+"""A clean copy of the default settings in config.py.
+
+Profiles (name, weight range, height, age, gender) are not set here.
+You make them in the dashboard, and they are kept in the database.
+"""
+
 from pathlib import Path
 
 # Base directory (where this file lives)
 BASE_DIR = Path(__file__).parent
 
-# User profile for body composition calculations
-# Copy this file to config.py and update with your values
-PROFILE = {
-    "height_cm": 170,  # Your height in centimeters
-    "age": 30,         # Your age in years
-    "gender": "male",  # "male" or "female"
-}
-
 # BLE settings
 SCALE_NAME = "tzc"
-MANUFACTURER_ID = 0xA6C0
-
-# Measurement settings
-MEASUREMENT_COOLDOWN_SECONDS = 30
 
 # Database (stored alongside code)
 DATABASE_PATH = BASE_DIR / "measurements.db"

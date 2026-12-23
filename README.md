@@ -33,15 +33,9 @@ cd scalibur
 uv sync
 ```
 
-### 3. Configure your profile
+### 3. Check the settings
 
-Copy the example config and edit with your details:
-
-```bash
-cp config.example.py config.py
-```
-
-Edit `config.py` with your height, age, and gender for accurate body composition calculations.
+`config.py` holds the scale's Bluetooth name, the database path, and the dashboard's address and port. The defaults work for the TY5108, so there is usually nothing to change. `config.example.py` is a clean copy of them.
 
 ### 4. Run manually (for testing)
 
@@ -54,6 +48,12 @@ uv run python dashboard.py
 ```
 
 The dashboard will be available at `http://localhost:5000`
+
+### 5. Make your profile
+
+In the dashboard, click **Manage Profiles**, then **Add Profile**. Enter your name, the lowest and highest weight you expect, and your height, age and gender.
+
+A reading goes to the first profile whose weight range it falls in. Without height, age and gender only the weight is shown. Readings taken before you made the profile are matched the next time you load the page.
 
 ## Raspberry Pi Deployment
 
