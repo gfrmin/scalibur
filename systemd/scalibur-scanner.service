@@ -13,6 +13,8 @@ WorkingDirectory=/home/YOUR_USER/scalibur
 ExecStart=/home/YOUR_USER/.local/bin/uv run python scanner.py
 Restart=always
 RestartSec=10
+# Lets the scanner use the raw Bluetooth socket without being root
+AmbientCapabilities=CAP_NET_RAW
 
 [Install]
 WantedBy=multi-user.target
