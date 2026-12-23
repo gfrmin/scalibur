@@ -20,7 +20,7 @@ rsync -avz --delete \
     --exclude '__pycache__/' \
     --exclude '*.pyc' \
     --exclude '.git/' \
-    --exclude 'measurements.db' \
+    --exclude 'measurements.db*' \
     --exclude '.pytest_cache/' \
     ./ "${PI_USER}@${PI_HOST}:${PI_DIR}/"
 
