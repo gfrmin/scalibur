@@ -39,6 +39,8 @@ uv sync
 
 ### 4. Run manually (for testing)
 
+The scanner needs root or the `CAP_NET_RAW` capability to scan. The service template gives it that; a run by hand does not have it.
+
 ```bash
 # Terminal 1: Start the BLE scanner
 uv run python scanner.py
@@ -92,14 +94,15 @@ scanner.py (systemd daemon)
     │
     │ BLE advertisement
     │ └─ filter by name="tzc"
-    │ └─ wait for measurement complete
-    │ └─ debounce (30s cooldown)
+    │ └─ save every packet
     │
     ▼
 measurements.db (SQLite)
     │
     ▼
 dashboard.py (Flask on :5000)
+    │
+    │ etl.py: packets less than 30 s apart are one measurement
     │
     └─ Latest reading + weight chart + history
 ```
