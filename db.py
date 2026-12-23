@@ -68,7 +68,10 @@ def init_db() -> None:
 
 
 def migrate_db() -> None:
-    """Run database migrations for existing databases."""
+    """Run database migrations for existing databases.
+
+    Runs before init_db, whose index on profile_id needs the column added here.
+    """
     with get_connection() as conn:
         # Check if profiles table exists
         cursor = conn.execute(
@@ -95,10 +98,11 @@ def migrate_db() -> None:
         if "max_weight_kg" not in columns:
             conn.execute("ALTER TABLE profiles ADD COLUMN max_weight_kg REAL")
 
-        # Check if profile_id column exists in measurements
+        # Check if profile_id column exists in measurements. On an empty database
+        # there is no such table yet (no columns at all): init_db makes it whole.
         cursor = conn.execute("PRAGMA table_info(measurements)")
         columns = {row[1] for row in cursor.fetchall()}
-        if "profile_id" not in columns:
+        if columns and "profile_id" not in columns:
             conn.execute("ALTER TABLE measurements ADD COLUMN profile_id INTEGER")
             conn.execute(
                 "CREATE INDEX IF NOT EXISTS idx_measurements_profile_id ON measurements(profile_id)"
