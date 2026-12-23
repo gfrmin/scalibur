@@ -4,13 +4,18 @@
 #
 # Environment variables:
 #   PI_USER - Username on the Pi (default: pi)
-#   PI_DIR  - Installation directory (default: /home/$PI_USER/scalibur)
+#   PI_DIR  - Installation directory, as a full path (default: /home/$PI_USER/scalibur)
 
 set -euo pipefail
 
 PI_HOST="${1:-raspberrypi.local}"
 PI_USER="${PI_USER:-pi}"
 PI_DIR="${PI_DIR:-/home/${PI_USER}/scalibur}"
+
+if [[ "$PI_DIR" == "~"* ]]; then
+    echo "PI_DIR must be a full path, without ~ (it is '$PI_DIR')" >&2
+    exit 1
+fi
 
 echo "Deploying to ${PI_USER}@${PI_HOST}:${PI_DIR}"
 
