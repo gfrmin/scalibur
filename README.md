@@ -133,8 +133,8 @@ Raw packets are stored as `{manufacturer_id:04x}:{manufacturer_data.hex()}`.
 | 6 | Status: 0x20 = weight complete, 0x21 = complete with impedance |
 | 7+ | MAC address (ignored) |
 
-**Example:** `74c0:03380000000220fe98000c91d8`
-- Weight: 0x0338 = 824 → 82.4 kg
+**Example:** `ffff:02bc0000000220001122334455`
+- Weight: 0x02BC = 700 → 70.0 kg
 - Impedance: 0x0000 = 0 → not measured yet
 - User ID: 0x0002 = 2
 - Status: 0x20 = weight complete (no impedance)
