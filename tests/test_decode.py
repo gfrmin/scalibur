@@ -10,11 +10,11 @@ class TestDecodePacket:
 
     def test_decode_complete_measurement(self):
         """Decode a complete measurement packet."""
-        # New layout: weight=82.5kg (825=0x0339), impedance=501.9ohm (5019=0x139B)
+        # New layout: weight=70.0kg (700=0x02BC), impedance=500.0ohm (5000=0x1388)
         # user_id=2, status=0x21 (complete with impedance)
         packet = bytes([
-            0x03, 0x39,  # weight = 825 (82.5 kg)
-            0x13, 0x9B,  # impedance = 5019 (501.9 ohm)
+            0x02, 0xBC,  # weight = 700 (70.0 kg)
+            0x13, 0x88,  # impedance = 5000 (500.0 ohm)
             0x00, 0x02,  # user_id = 2
             0x21,        # status (complete)
         ])
@@ -22,9 +22,9 @@ class TestDecodePacket:
         result = decode_packet(0, packet)
 
         assert result is not None
-        assert result.weight_kg == pytest.approx(82.5, rel=0.01)
-        assert result.impedance_raw == 5019
-        assert result.impedance_ohm == pytest.approx(501.9, rel=0.01)
+        assert result.weight_kg == pytest.approx(70.0, rel=0.01)
+        assert result.impedance_raw == 5000
+        assert result.impedance_ohm == pytest.approx(500.0, rel=0.01)
         assert result.user_id == 2
         assert result.is_complete is True
         assert result.is_locked is True
@@ -33,8 +33,8 @@ class TestDecodePacket:
         """Decode an incomplete measurement (still weighing)."""
         # Status 0x20 with impedance > 0 means still measuring
         packet = bytes([
-            0x03, 0x35,  # weight = 821 (82.1 kg)
-            0x13, 0x99,  # impedance = 5017 (501.7 ohm)
+            0x02, 0xB8,  # weight = 696 (69.6 kg)
+            0x13, 0x74,  # impedance = 4980 (498.0 ohm)
             0x00, 0x02,  # user_id = 2
             0x20,        # status (not complete - has impedance but status says still measuring)
         ])
@@ -49,7 +49,7 @@ class TestDecodePacket:
         """Decode packet with no impedance reading (weight-only mode)."""
         # Status 0x20 with impedance=0 is "complete" (user not barefoot)
         packet = bytes([
-            0x03, 0x35,  # weight = 821 (82.1 kg)
+            0x02, 0xB8,  # weight = 696 (69.6 kg)
             0x00, 0x00,  # no impedance
             0x00, 0x01,  # user_id = 1
             0x20,        # status (weight-only complete)
@@ -64,7 +64,7 @@ class TestDecodePacket:
 
     def test_decode_packet_too_short(self):
         """Return None for packets that are too short."""
-        packet = bytes([0x03, 0x35, 0x00])  # only 3 bytes, need 7
+        packet = bytes([0x02, 0xB8, 0x00])  # only 3 bytes, need 7
         assert decode_packet(0, packet) is None
 
     def test_decode_empty_packet(self):
@@ -76,7 +76,7 @@ class TestDecodePacket:
         # weight=25.0kg (250=0x00FA), valid format but below threshold
         packet = bytes([
             0x00, 0xFA,  # weight = 250 (25.0 kg) - below 30kg threshold
-            0x13, 0x9B,  # impedance = 5019 (501.9 ohm)
+            0x13, 0x88,  # impedance = 5000 (500.0 ohm)
             0x00, 0x02,  # user_id = 2
             0x21,        # status (complete)
         ])
@@ -89,10 +89,10 @@ class TestCalculateBodyComposition:
     def test_male_body_composition(self):
         """Calculate body composition for male profile."""
         result = calculate_body_composition(
-            weight_kg=82.5,
-            impedance_ohm=501.9,
-            height_cm=173,
-            age=43,
+            weight_kg=70.0,
+            impedance_ohm=500.0,
+            height_cm=170,
+            age=30,
             gender="male",
         )
 
@@ -101,7 +101,7 @@ class TestCalculateBodyComposition:
         assert 10 < result.body_fat_pct < 40
         assert result.fat_mass_kg > 0
         assert result.lean_mass_kg > 0
-        assert result.fat_mass_kg + result.lean_mass_kg == pytest.approx(82.5, rel=0.1)
+        assert result.fat_mass_kg + result.lean_mass_kg == pytest.approx(70.0, rel=0.1)
         assert 40 < result.body_water_pct < 70
         assert result.muscle_mass_kg > 0
         assert result.bone_mass_kg > 0
@@ -140,10 +140,10 @@ class TestCalculateBodyComposition:
     def test_values_are_rounded(self):
         """All percentage and mass values should be rounded to 1 decimal."""
         result = calculate_body_composition(
-            weight_kg=82.5,
-            impedance_ohm=501.9,
-            height_cm=173,
-            age=43,
+            weight_kg=70.0,
+            impedance_ohm=500.0,
+            height_cm=170,
+            age=30,
             gender="male",
         )
 
