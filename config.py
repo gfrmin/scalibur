@@ -5,7 +5,6 @@ BASE_DIR = Path(__file__).parent
 
 # BLE settings
 SCALE_NAME = "tzc"
-MANUFACTURER_ID = 0xFFFF
 
 # Database (stored alongside code)
 DATABASE_PATH = BASE_DIR / "measurements.db"
